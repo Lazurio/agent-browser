@@ -1066,7 +1066,7 @@ The dashboard displays:
 - **Live viewport**: real-time JPEG frames from the browser
 - **Activity feed**: chronological command/result stream with timing and expandable details
 - **Console output**: browser console messages (log, warn, error)
-- **Session creation**: create new sessions from the UI with local engines (Chrome, Lightpanda) or cloud providers (AgentCore, Browserbase, Browserless, Browser Use, Kernel)
+- **Session creation**: create new sessions from the UI with local engines (Chrome, Lightpanda) or cloud providers (AgentCore, Browserbase, Browserless, Kernel)
 - **AI Chat**: chat with an AI assistant directly in the dashboard (requires Vercel AI Gateway configuration)
 
 ### AI Chat
@@ -1851,29 +1851,6 @@ agent-browser open https://example.com
 When enabled, agent-browser connects to a Browserbase session instead of launching a local browser. All commands work identically.
 
 Get your API key from the [Browserbase Dashboard](https://browserbase.com/overview).
-
-### Browser Use
-
-[Browser Use](https://browser-use.com) provides cloud browser infrastructure for AI agents. Use it when running agent-browser in environments where a local browser isn't available (serverless, CI/CD, etc.).
-
-To enable Browser Use, use the `-p` flag:
-
-```bash
-export BROWSER_USE_API_KEY="your-api-key"
-agent-browser -p browseruse open https://example.com
-```
-
-Or use environment variables for CI/scripts:
-
-```bash
-export AGENT_BROWSER_PROVIDER=browseruse
-export BROWSER_USE_API_KEY="your-api-key"
-agent-browser open https://example.com
-```
-
-When enabled, agent-browser connects to a Browser Use cloud session instead of launching a local browser. All commands work identically.
-
-Get your API key from the [Browser Use Cloud Dashboard](https://cloud.browser-use.com/settings?tab=api-keys). Free credits are available to get started, with pay-as-you-go pricing after.
 
 ### Kernel
 
