@@ -1,6 +1,6 @@
 //! Browser provider connections for remote CDP sessions.
 //!
-//! Supports AgentCore, Browserbase, Browserless, Browser Use, and Kernel providers.
+//! Supports AgentCore, Browserbase, Browserless, and Kernel providers.
 //! Each provider returns a CDP WebSocket URL for connecting via BrowserManager.
 
 use serde_json::{json, Value};
@@ -60,15 +60,6 @@ pub async fn connect_provider_with_plugins_and_options(
         }
         "browserless" => {
             let (url, session) = connect_browserless().await?;
-            Ok(ProviderConnection {
-                ws_url: url,
-                session,
-                direct_page: false,
-                metadata: None,
-            })
-        }
-        "browser-use" | "browseruse" => {
-            let (url, session) = connect_browser_use().await?;
             Ok(ProviderConnection {
                 ws_url: url,
                 session,
@@ -137,20 +128,6 @@ pub async fn close_provider_session_with_plugins(
                     .await;
             }
         }
-        "browser-use" => {
-            if let Ok(api_key) = env::var("BROWSER_USE_API_KEY") {
-                let _ = client
-                    .patch(format!(
-                        "https://api.browser-use.com/api/v2/browsers/{}",
-                        session.session_id
-                    ))
-                    .header("X-Browser-Use-API-Key", &api_key)
-                    .header("Content-Type", "application/json")
-                    .json(&json!({ "action": "stop" }))
-                    .send()
-                    .await;
-            }
-        }
         "browserless" => {
             // session_id holds the stop URL for browserless
             let _ = client.delete(&session.session_id).send().await;
@@ -192,7 +169,7 @@ pub async fn connect_plugin_provider_with_plugins_and_options(
 ) -> Result<ProviderConnection, String> {
     if crate::plugins::find_plugin(plugins, provider_name).is_none() {
         return Err(format!(
-            "Unknown provider '{}'. Supported: browserbase, browserless, browser-use, kernel, agentcore, or a configured plugin with browser.provider",
+            "Unknown provider '{}'. Supported: browserbase, browserless, kernel, agentcore, or a configured plugin with browser.provider",
             provider_name
         ));
     }
@@ -379,15 +356,6 @@ async fn connect_browserless() -> Result<(String, Option<ProviderSession>), Stri
             session_id: stop_url,
         }),
     ))
-}
-
-async fn connect_browser_use() -> Result<(String, Option<ProviderSession>), String> {
-    let api_key = env::var("BROWSER_USE_API_KEY")
-        .map_err(|_| "BROWSER_USE_API_KEY environment variable is not set")?;
-
-    let ws_url = format!("wss://connect.browser-use.com?apiKey={}", api_key);
-
-    Ok((ws_url, None))
 }
 
 async fn connect_kernel() -> Result<(String, Option<ProviderSession>), String> {
@@ -868,6 +836,20 @@ async fn close_agentcore_session(session_id: &str) -> Result<(), String> {
 mod tests {
     use super::*;
     use crate::test_utils::EnvGuard;
+
+    #[test]
+    fn lazurio_retired_provider_is_unknown_without_plugins() {
+        let rt = tokio::runtime::Runtime::new().unwrap();
+        for name in ["browser-use", "browseruse", "BrowserUse", "BROWSER-USE"] {
+            let error = rt
+                .block_on(connect_provider_with_plugins(name, &[]))
+                .unwrap_err();
+            assert!(error.starts_with(&format!("Unknown provider '{}'.", name)));
+            let supported = error.split_once("Supported: ").unwrap().1;
+            assert!(!supported.contains("browser-use"));
+            assert!(!supported.contains("browseruse"));
+        }
+    }
 
     #[test]
     fn test_connect_provider_unknown() {
