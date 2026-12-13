@@ -5,9 +5,7 @@
 (Apache-2.0). Lazurio ho instaluje na Remote Environmenty jako prohlížeč
 Environmentu: jeden Chrome s jedním profilem na virtuální obrazovce, okno pro
 každé vlákno agenta a pohled, ve kterém člověk sleduje a převezme ovládání
-(root rozhodnutí 0191, LazurioPlatform F38, plán DEV-6646). Fork nese jen
-opravy, které Environmenty potřebují dřív, než je vydá upstream; každou
-zároveň nabízí upstreamu.
+(root rozhodnutí 0191, LazurioPlatform F38, plán DEV-6646). Opravy společné s upstreamem nabízíme i tam. Volbu vestavěných poskytovatelů spravujeme jen v distribuci Lazuria.
 
 ## Model: rolling distribution patch-stack
 
@@ -35,9 +33,11 @@ kterou Machines nasazovaly před forkem.
 | --- | --- | --- | --- |
 | `fix(dashboard): use VK_OEM codes for punctuation in viewport keys` (cherry-pick vercel-labs/agent-browser#1382) | Pohled posílal každý znak s ASCII kódem jako Windows virtual-key kód, takže `.` dorazila jako Delete, `-` jako Insert, `'` jako šipka vpravo (vercel-labs/agent-browser#1380) | Člověk, který v pohledu převezme přihlášení, nenapsal e-mail s tečkou | Až upstream #1382 (nebo jinou opravu #1380) vydá a distribuce přejde na takové vydání |
 | `fix(dashboard): serve the SPA shell as HTML when the request carries a query` (cherry-pick vercel-labs/agent-browser#2046) | Dashboard servíroval `/?port=…` jako `application/octet-stream` | Odkaz na okno vlákna (`/?port=<stream>`) se v prohlížeči stáhl místo otevřel; LazurioPlatform to obchází parametrem `view=.html` | Až upstream #2046 vydá; obejití v Platformě pak může odejít |
+| `fix(chrome): enable WebMCP on managed Chrome 157 and later` | Při zapnutém WebMCP přidává do argumentů Chromu příznak `WebMCP` a zachovává `WebMCPTesting` pro starší verze. | Od Chromu 157 samotný původní přepínač nezpřístupní stránce `document.modelContext`, i když příkaz CDP `WebMCP.enable` uspěje ([#5](https://github.com/Lazurio/agent-browser/issues/5)). | Až distribuce přejde na verzi s opravou [vercel-labs/agent-browser#2700](https://github.com/vercel-labs/agent-browser/pull/2700). Ověř registraci nástrojů i vypnutí pomocí `--no-webmcp`. |
 | `chore(lazurio): allow clippy::double_must_use on BrowserBackend, as upstream main does` | Dva řádky z upstream `main` (vercel-labs/agent-browser@63df443): současný stabilní clippy odmítá `#[must_use]`, které `async_trait` přidává k metodám `BrowserBackend` | Upstreamové CI (clippy s `-D warnings` na nejnovějším stabilním Rustu) by jinak na bázi v0.37.0 neprošlo | Až distribuce přejde na upstream vydání, které ty řádky obsahuje |
 | `ci(lazurio): the CI of the shipped targets` | Upstreamové CI ve forku netestuje Windows (matice `rust-cross` bez `windows-latest`, `windows-integration` jen ve `vercel-labs/agent-browser`) | Distribuce vydává jen linux-x64 a darwin-arm64; upstreamový job `Rust (windows-latest)` dnes běží až do zrušení po 6 hodinách | Až distribuce začne vydávat Windows, nebo upstream job opraví |
 | `test(lazurio): serve the snapshot-and-click e2e page locally` | `native::e2e_tests::e2e_snapshot_and_click_ref` četl nadpis a odkaz `example.com`; ten je už nemá a sám žádá, aby se na něj testy nespoléhaly. Test teď jeho dřívější stránku servíruje lokálně | Bez toho by candidate CI nebylo zelené (stejně padá i upstream `main`, běh 37409607028) | Až upstream test opraví |
+| `fix(lazurio): retire the optional cloud browser integration` | Odstraňuje jednoho vestavěného poskytovatele z připojení, ukončení relace, diagnostiky, nápovědy, nabídky a návodů. | Pro práci v Lazuriu slouží prohlížeč Prostředí. Smlouva C7 (vazba karty, soubory relace a čas nečinnosti), CDP, ostatní poskytovatelé a výslovně nastavené pluginy se nemění. | Až upstream poskytovatele odstraní. Regresní test ponech. |
 | `chore(lazurio): distribution version …` | Verze `X.Y.Z-lazurio.N` všude, kde ji upstream drží; upstreamový npm release běží jen ve `vercel-labs/agent-browser` | Distribuce se vydává tady, ne na npm | Zůstává |
 | `chore(lazurio): release workflow and distribution contract` | `.github/workflows/lazurio-release.yml` a tento dokument | Vydání s atestací, které Machines pinují | Zůstává |
 
@@ -148,6 +148,7 @@ Podle skillu `upstream-rebase-fork`, režim rolling distribution patch-stack:
    upstream `main`.
 2. Každý patch se znovu klasifikuje `remove` (upstream ho vydal), `retain`
    nebo `migrate`; starý `main` se do candidate nemerguje.
+   U výběru poskytovatelů spusť `cargo test --manifest-path cli/Cargo.toml lazurio_retired_provider`. Oba dřívější názvy musí bez pluginů skončit jako neznámé ještě před připojením. Zkontroluj také nápovědu, diagnostiku, sestavený dashboard a návody včetně ikon a odkazů.
 3. Verze `X.Y.Z-lazurio.1` nové báze, candidate PR s approvalem na přesném
    HEADu a zeleným CI.
 4. Starý `main` musí být zachycen release tagem; pak exact-lease nahrazení

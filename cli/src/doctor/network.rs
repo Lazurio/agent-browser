@@ -77,7 +77,6 @@ pub(super) fn check(checks: &mut Vec<Check>) {
                 env::var("BROWSERLESS_API_URL")
                     .unwrap_or_else(|_| "https://production-sfo.browserless.io".to_string()),
             ),
-            "browseruse" | "browser-use" => Some("https://api.browser-use.com".to_string()),
             "kernel" => Some(
                 env::var("KERNEL_ENDPOINT")
                     .unwrap_or_else(|_| "https://api.onkernel.com".to_string()),
