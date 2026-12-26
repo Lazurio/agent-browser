@@ -1,5 +1,5 @@
 //! Check remote browser providers: API key presence for Browserless,
-//! Browserbase, Browser Use, Kernel, AgentCore (AWS), Appium for iOS, and
+//! Browserbase, Kernel, AgentCore (AWS), Appium for iOS, and
 //! the AI Gateway chat key. Info-level unless the provider is selected
 //! via `AGENT_BROWSER_PROVIDER`.
 
@@ -32,7 +32,6 @@ pub(super) fn check(checks: &mut Vec<Check>) {
     let providers: &[(&str, &[&str], &str)] = &[
         ("browserless", &["BROWSERLESS_API_KEY"], "Browserless"),
         ("browserbase", &["BROWSERBASE_API_KEY"], "Browserbase"),
-        ("browseruse", &["BROWSER_USE_API_KEY"], "Browser Use"),
         ("kernel", &["KERNEL_API_KEY"], "Kernel"),
     ];
 

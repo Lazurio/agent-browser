@@ -2395,7 +2395,7 @@ async fn resolve_cdp_url(input: &str) -> Result<String, String> {
     if input.starts_with("http://") || input.starts_with("https://") {
         let parsed = url::Url::parse(input).map_err(|e| format!("Invalid CDP URL: {}", e))?;
         // If no explicit port and path is empty/root, this is likely a provider
-        // WebSocket endpoint (e.g. https://xxx.cdp0.browser-use.com). Convert
+        // WebSocket endpoint (e.g. https://cdp.example.com). Convert
         // the scheme to ws/wss and connect directly instead of probing :9222.
         if parsed.port().is_none() && (parsed.path().is_empty() || parsed.path() == "/") {
             let ws_scheme = if input.starts_with("https://") {

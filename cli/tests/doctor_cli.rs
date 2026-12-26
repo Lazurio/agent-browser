@@ -139,3 +139,35 @@ fn doctor_help_describes_flags_and_examples() {
         );
     }
 }
+
+#[test]
+fn lazurio_retired_provider_is_absent_from_help_and_offline_diagnostics() {
+    let tmp = TempDir::new().unwrap();
+    let help = build_doctor_cmd(&tmp, &["--help"]).output().unwrap();
+    assert!(help.status.success());
+    let text = String::from_utf8(help.stdout).unwrap().to_lowercase();
+    assert!(text.contains("browserbase"));
+    for alias in ["browseruse", "browser-use", "browser use"] {
+        assert!(!text.contains(alias));
+    }
+
+    let doctor = build_doctor_cmd(&tmp, &["doctor", "--offline", "--quick", "--json"])
+        .output()
+        .unwrap();
+    let payload: serde_json::Value = serde_json::from_slice(&doctor.stdout).unwrap();
+    let ids: Vec<_> = payload["checks"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|check| check["id"].as_str())
+        .collect();
+    for kept in [
+        "providers.browserbase",
+        "providers.browserless",
+        "providers.kernel",
+    ] {
+        assert!(ids.contains(&kept));
+    }
+    assert!(!ids.contains(&"providers.browseruse"));
+    assert!(!ids.contains(&"providers.browser-use"));
+}

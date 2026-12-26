@@ -31,7 +31,6 @@ export const PAGE_TITLES: Record<string, string> = {
   eve: "eve Extension",
   "native-mode": "Native Mode",
   "providers/agentcore": "AgentCore",
-  "providers/browser-use": "Browser Use",
   "providers/browserbase": "Browserbase",
   "providers/browserless": "Browserless",
   "providers/kernel": "Kernel",
